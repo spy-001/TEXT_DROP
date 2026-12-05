@@ -1,840 +1,747 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TEXT_DROP</title>
-  <style>
-    :root {
-      --bg-gradient: radial-gradient(circle at 50% 0%, #091d14 0%, #020504 75%, #000000 100%);
-      --surface: rgba(6, 15, 11, 0.76);
-      --surface-hover: rgba(12, 30, 22, 0.9);
-      --input-bg: rgba(1, 6, 4, 0.8);
-      --primary: #00ff41;
-      --primary-glow: rgba(0, 255, 65, 0.28);
-      --danger: #ff2a55;
-      --accent: #00f3ff;
-      --text: #d6ffe2;
-      --text-muted: #528c66;
-      --code-text: #00ff41;
-      --border: rgba(0, 255, 65, 0.32);
-      --shadow: 0 0 40px rgba(0, 255, 65, 0.12), inset 0 0 24px rgba(0, 255, 65, 0.05);
-      --overlay-bg: rgba(2, 8, 5, 0.88);
-      --scanline: rgba(0, 255, 65, 0.035);
-    }
-
-    [data-theme="light"] {
-      --bg-gradient: radial-gradient(circle at 50% 0%, #e2efe9 0%, #c8dad2 100%);
-      --surface: rgba(242, 249, 246, 0.82);
-      --surface-hover: rgba(255, 255, 255, 0.95);
-      --input-bg: rgba(224, 237, 231, 0.9);
-      --primary: #007a3d;
-      --primary-glow: rgba(0, 122, 61, 0.22);
-      --danger: #d50032;
-      --accent: #006680;
-      --text: #082416;
-      --text-muted: #3f6b55;
-      --code-text: #004d26;
-      --border: rgba(0, 122, 61, 0.35);
-      --shadow: 0 12px 32px rgba(0, 60, 30, 0.14);
-      --overlay-bg: rgba(235, 245, 240, 0.9);
-      --scanline: rgba(0, 122, 61, 0.035);
-    }
-
-    * {
-      box-sizing: border-box;
-      max-width: 100%;
-      font-family: 'Courier New', Courier, 'Lucida Console', Monaco, monospace;
-      transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    html, body {
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
-    }
-
-    body {
-      background: var(--bg-gradient);
-      color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
-      position: relative;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        var(--scanline) 3px,
-        var(--scanline) 4px
-      );
-      pointer-events: none;
-      z-index: 100;
-    }
-
-    @keyframes bootSequence {
-      0% {
-        opacity: 0;
-        transform: translateY(18px) scale(0.97);
-        filter: brightness(1.6);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: brightness(1);
-      }
-    }
-
-    @keyframes blinkCursor {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-
-    @keyframes pulseAlert {
-      0%, 100% { opacity: 1; text-shadow: 0 0 12px var(--danger); }
-      50% { opacity: 0.45; text-shadow: none; }
-    }
-
-    .container {
-      position: relative;
-      width: 100%;
-      max-width: 780px;
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: var(--shadow);
-      animation: bootSequence 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      overflow: hidden;
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: var(--primary);
-      text-shadow: 0 0 10px var(--primary-glow);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cursor-block {
-      display: inline-block;
-      width: 9px;
-      height: 16px;
-      background: var(--primary);
-      animation: blinkCursor 1s infinite step-end;
-      flex-shrink: 0;
-    }
-
-    .key-badge {
-      font-size: 11px;
-      color: var(--accent);
-      letter-spacing: 0.4px;
-      font-weight: 700;
-      word-break: break-all;
-    }
-
-    .theme-switcher {
-      display: flex;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .theme-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .theme-btn:hover {
-      color: var(--text);
-    }
-
-    .theme-btn.active {
-      background: var(--primary);
-      color: #000000;
-      box-shadow: 0 0 10px var(--primary-glow);
-    }
-
-    .room-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      align-items: center;
-      width: 100%;
-    }
-
-    .room-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      outline: none;
-    }
-
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 12px var(--primary-glow);
-    }
-
-    .terminal-wrapper {
-      position: relative;
-      width: 100%;
-    }
-
-    .terminal-header {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-bottom: none;
-      border-radius: 6px 6px 0 0;
-      padding: 6px 10px;
-      font-size: 10px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    textarea {
-      width: 100%;
-      height: 240px;
-      background: var(--input-bg);
-      color: var(--code-text);
-      border: 1px solid var(--border);
-      border-radius: 0 0 6px 6px;
-      padding: 12px;
-      font-size: 15px;
-      line-height: 1.45;
-      resize: vertical;
-      outline: none;
-      display: block;
-    }
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      width: 100%;
-    }
-
-    button.action-btn {
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    button.action-btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-connect {
-      background: var(--surface-hover);
-      color: var(--primary);
-      padding: 10px 16px;
-      flex-shrink: 0;
-    }
-
-    .btn-connect:hover {
-      background: var(--primary);
-      color: #000000;
-      box-shadow: 0 0 15px var(--primary-glow);
-    }
-
-    .btn-send {
-      background: var(--primary);
-      color: #000000;
-      flex: 1;
-      box-shadow: 0 0 15px var(--primary-glow);
-    }
-
-    .btn-send:hover {
-      filter: brightness(1.12);
-    }
-
-    .btn-copy {
-      background: transparent;
-      color: var(--accent);
-      border-color: var(--accent);
-      flex: 1;
-    }
-
-    .btn-copy:hover {
-      background: var(--accent);
-      color: #000000;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
-    }
-
-    .status {
-      font-size: 11px;
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      word-break: break-word;
-    }
-
-    .status span {
-      font-weight: 700;
-    }
-
-    .lock-overlay {
-      position: absolute;
-      inset: 0;
-      background: var(--overlay-bg);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px;
-      z-index: 50;
-      opacity: 0;
-      visibility: hidden;
-      transform: scale(1.03);
-      transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease;
-    }
-
-    .lock-overlay.active {
-      opacity: 1;
-      visibility: visible;
-      transform: scale(1);
-    }
-
-    .lock-icon {
-      font-size: 34px;
-      margin-bottom: 10px;
-      color: var(--danger);
-      animation: pulseAlert 1.2s infinite ease-in-out;
-    }
-
-    .lock-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--danger);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 6px;
-    }
-
-    .lock-sub {
-      font-size: 12px;
-      color: var(--text);
-    }
-
-    .error-modal {
-      position: fixed; inset: 0; z-index: 1000; display: flex;
-      align-items: center; justify-content: center; padding: 20px;
-      background: rgba(0,0,0,.48);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity .22s ease, visibility .22s ease;
-    }
-    .error-modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
-    .error-dialog {
-      width: min(100%, 390px); padding: 24px 20px;
-      border: 1px solid var(--danger); border-radius: 10px;
-      background: var(--surface); box-shadow: 0 0 32px rgba(255,42,85,.2);
-      text-align: center; transform: translateY(10px) scale(.98);
-      transition: transform .22s ease;
-    }
-    .error-modal.active .error-dialog { transform: translateY(0) scale(1); }
-    .error-dialog-icon { color: var(--danger); font-size: 30px; font-weight: 700; margin-bottom: 10px; }
-    .error-dialog-title { color: var(--danger); font-size: 15px; font-weight: 700; margin-bottom: 9px; }
-    .error-dialog-message { color: var(--text); font-size: 12px; line-height: 1.6; margin-bottom: 18px; }
-
-    @media (max-width: 600px) {
-      body {
-        padding: 10px;
-        align-items: flex-start;
-      }
-
-      .container {
-        padding: 14px;
-        border-radius: 8px;
-      }
-
-      .top-bar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-
-      .theme-switcher {
-        width: 100%;
-      }
-
-      .theme-btn {
-        flex: 1;
-        padding: 8px 4px;
-        text-align: center;
-      }
-
-      .room-bar {
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      .room-label {
-        width: 100%;
-      }
-
-      input[type="text"] {
-        flex: 1 1 0%;
-      }
-
-      .btn-connect {
-        flex: 0 0 auto;
-        padding: 10px 14px;
-      }
-
-      textarea {
-        height: 200px;
-        font-size: 14px;
-        padding: 10px;
-      }
-
-      .actions {
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      button.action-btn {
-        width: 100%;
-        padding: 13px 10px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0">
+<title>TEXT_CHAT</title>
+<style>
+:root{
+  --bg:radial-gradient(circle at 50% 0%,#091d14 0%,#020504 75%,#000 100%);
+  --sf:rgba(6,15,11,.88);
+  --sf-h:rgba(12,30,22,.96);
+  --in:rgba(1,6,4,.9);
+  --m-s:rgba(0,255,65,.13);
+  --m-p:rgba(0,243,255,.08);
+  --pri:#00ff41;
+  --glow:rgba(0,255,65,.26);
+  --err:#ff2a55;
+  --wrn:#ffca28;
+  --acc:#00f3ff;
+  --txt:#d6ffe2;
+  --mut:#5c9973;
+  --bd:rgba(0,255,65,.34);
+  --sh:0 0 36px rgba(0,255,65,.12),inset 0 0 20px rgba(0,255,65,.04);
+  --ov:rgba(2,8,5,.92);
+  --sc:rgba(0,255,65,.03);
+}
+[data-theme="light"]{
+  --bg:radial-gradient(circle at 50% 0%,#e2efe9 0%,#c8dad2 100%);
+  --sf:rgba(245,251,248,.92);
+  --sf-h:rgba(255,255,255,.99);
+  --in:rgba(226,239,233,.95);
+  --m-s:rgba(0,122,61,.15);
+  --m-p:rgba(0,102,128,.11);
+  --pri:#007a3d;
+  --glow:rgba(0,122,61,.22);
+  --err:#d50032;
+  --wrn:#b28704;
+  --acc:#006680;
+  --txt:#082416;
+  --mut:#3d6953;
+  --bd:rgba(0,122,61,.35);
+  --sh:0 10px 28px rgba(0,60,30,.14);
+  --ov:rgba(235,245,240,.94);
+  --sc:rgba(0,122,61,.03);
+}
+*{box-sizing:border-box;min-width:0;max-width:100%;font-family:'Courier New',Courier,Monaco,monospace}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--txt);min-height:100dvh;
+  display:flex;justify-content:center;align-items:center;
+  padding:clamp(6px,1.5vw,16px);position:relative;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:90;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--sc) 3px,var(--sc) 4px);
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrap{
+  position:relative;width:100%;max-width:860px;max-height:calc(100dvh - clamp(12px,3vw,32px));
+  background:var(--sf);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--bd);border-radius:8px;padding:clamp(10px,2vw,16px);
+  box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;overflow:hidden;
+}
+.top{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:8px;padding-bottom:10px;border-bottom:1px dashed var(--bd);flex-shrink:0;
+}
+.brand{display:flex;flex-direction:column;gap:3px}
+h2{
+  margin:0;font-size:clamp(15px,2.2vw,18px);color:var(--pri);
+  text-shadow:0 0 10px var(--glow);display:flex;align-items:center;gap:6px;letter-spacing:.8px;
+}
+.cur{display:inline-block;width:8px;height:15px;background:var(--pri);animation:blink 1s infinite step-end}
+.badge{font-size:11px;color:var(--acc);font-weight:700;word-break:break-all}
+.ctrls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:2px}
+.cap{font-size:9px;color:var(--mut);font-weight:700;letter-spacing:.6px}
+.sw{display:flex;background:var(--in);border:1px solid var(--bd);border-radius:5px;padding:2px;gap:2px}
+.sw button{
+  background:transparent;color:var(--mut);border:none;padding:4px 8px;border-radius:3px;
+  font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.sw button:hover{color:var(--txt)}
+.sw button.act-a{background:var(--acc);color:#000}
+.sw button.act-p{background:var(--pri);color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;flex-shrink:0}
+.card{
+  display:flex;flex-direction:column;gap:4px;background:var(--in);
+  border:1px solid var(--bd);padding:7px 9px;border-radius:5px;
+}
+.card:focus-within{border-color:var(--pri);box-shadow:0 0 8px var(--glow)}
+.lbl{font-size:10px;font-weight:700;color:var(--mut);display:flex;justify-content:space-between;gap:4px}
+.row{display:flex;gap:5px;align-items:center}
+.row input{
+  flex:1;width:100%;background:transparent;border:none;color:var(--acc);
+  padding:3px 2px;font-size:14px;font-weight:700;outline:none;
+}
+.term{flex:1;min-height:140px;display:flex;flex-direction:column;overflow:hidden}
+.t-hd{
+  background:var(--in);border:1px solid var(--bd);border-bottom:none;
+  border-radius:5px 5px 0 0;padding:6px 9px;font-size:10px;font-weight:700;
+  color:var(--mut);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;
+}
+.t-act{display:flex;gap:6px;flex-wrap:wrap}
+.m-btn{
+  color:var(--acc);background:none;border:1px solid var(--bd);border-radius:3px;
+  font-size:10px;font-weight:700;padding:2px 6px;cursor:pointer;
+}
+.m-btn:hover{background:var(--pri);color:#000;border-color:var(--pri)}
+.log{
+  flex:1;min-height:120px;background:var(--in);border:1px solid var(--bd);
+  border-radius:0 0 5px 5px;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;
+}
+.log::-webkit-scrollbar{width:5px}
+.log::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.hint{
+  margin:auto;font-size:11px;line-height:1.65;color:var(--mut);
+  padding:12px 14px;border:1px dashed var(--bd);border-radius:5px;
+}
+.hint b{color:var(--pri)}
+.msg{
+  display:flex;flex-direction:column;max-width:85%;padding:7px 10px;
+  border-radius:5px;border:1px solid var(--bd);animation:fadeIn .16s ease-out;word-break:break-word;
+}
+.msg.s{align-self:flex-end;background:var(--m-s);border-color:var(--pri)}
+.msg.p{align-self:flex-start;background:var(--m-p);border-color:var(--acc)}
+.sys{
+  align-self:center;font-size:10px;color:var(--mut);background:rgba(0,0,0,.22);
+  border:1px dashed var(--bd);padding:3px 9px;border-radius:4px;text-align:center;
+}
+.sys.w{color:var(--wrn);border-color:var(--wrn)}
+.sys.e{color:var(--err);border-color:var(--err)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;margin-bottom:3px}
+.snd{font-weight:700;color:var(--pri)}
+.msg.p .snd{color:var(--acc)}
+.tm{color:var(--mut)}
+.bd{font-size:13px;line-height:1.4;color:var(--txt);white-space:pre-wrap}
+.cp{background:none;border:none;color:var(--mut);font-size:10px;font-weight:700;cursor:pointer;padding:0}
+.cp:hover{color:var(--pri)}
+.comp{display:flex;gap:6px;align-items:stretch;flex-shrink:0}
+.comp textarea{
+  flex:1;height:42px;min-height:42px;max-height:100px;background:var(--in);
+  color:var(--pri);border:1px solid var(--bd);border-radius:5px;
+  padding:10px;font-size:13px;line-height:1.35;resize:none;outline:none;
+}
+.comp textarea:focus{border-color:var(--pri);box-shadow:0 0 10px var(--glow)}
+.btn{
+  padding:6px 10px;border:1px solid var(--bd);border-radius:4px;font-size:11px;
+  font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.btn:disabled,input:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
+.b-lk{background:var(--sf-h);color:var(--pri)}
+.b-lk:hover:not(:disabled){background:var(--pri);color:#000}
+.b-dc{background:var(--sf-h);color:var(--err);border-color:rgba(255,42,85,.45)}
+.b-dc:hover:not(:disabled){background:var(--err);color:#fff}
+.b-tx{background:var(--pri);color:#000;padding:0 14px;box-shadow:0 0 12px var(--glow)}
+.b-tx:hover:not(:disabled){filter:brightness(1.12)}
+.ft{
+  font-size:10px;padding-top:7px;border-top:1px dashed var(--bd);color:var(--mut);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;flex-shrink:0;
+}
+.ft span{font-weight:700}
+.ov{
+  position:absolute;inset:0;background:var(--ov);backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:16px;z-index:60;opacity:0;visibility:hidden;transition:opacity .25s;
+}
+.ov.on{opacity:1;visibility:visible}
+.ov-i{font-size:28px;color:var(--err);animation:pulse 1.1s infinite;margin-bottom:8px}
+.ov-t{font-size:14px;font-weight:700;color:var(--err);margin-bottom:5px}
+.ov-s{font-size:11px;color:var(--txt)}
+.mod{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(0,0,0,.58);backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s;
+}
+.mod.on{opacity:1;visibility:visible;pointer-events:auto}
+.dlg{
+  width:min(100%,380px);padding:20px 16px;border:1px solid var(--err);border-radius:8px;
+  background:var(--sf);text-align:center;box-shadow:0 0 28px rgba(255,42,85,.25);
+}
+.dlg h3{margin:0 0 8px;color:var(--err);font-size:14px}
+.dlg p{margin:0 0 14px;color:var(--txt);font-size:12px;line-height:1.5}
+</style>
 </head>
 <body>
-
-<div class="container">
-  <div class="lock-overlay" id="lockOverlay">
-    <div class="lock-icon">[ ! ]</div>
-    <div class="lock-title">Resetting hourly security keys.</div>
-    <div class="lock-sub" id="lockTimer">SYNC_WAIT // XX:00:11</div>
+<div class="wrap">
+  <div class="ov" id="lockOv">
+    <div class="ov-i">[ ! ]</div>
+    <div class="ov-t" id="lockT">ROTATING SECURITY KEYS</div>
+    <div class="ov-s" id="lockS">UNLOCK_IN: 11s</div>
   </div>
-
-  <div class="top-bar">
+  <div class="top">
     <div class="brand">
-      <h2>&gt;_ TEXT_DROP<span class="cursor-block"></span></h2>
-      <span class="key-badge" id="keyDisplay">CIPHER_KEY: INIT...</span>
+      <h2>&gt;_ TEXT_CHAT<span class="cur"></span></h2>
+      <span class="badge" id="keyBadge">CIPHER_KEY: INIT...</span>
     </div>
-
-    <div class="theme-switcher">
-      <button class="theme-btn active" data-set-theme="dark" onclick="setTheme('dark')">Dark</button>
-      <button class="theme-btn" data-set-theme="light" onclick="setTheme('light')">Light</button>
-      <button class="theme-btn" data-set-theme="system" onclick="setTheme('system')">System</button>
+    <div class="ctrls">
+      <div class="grp">
+        <span class="cap">ALERTS</span>
+        <div class="sw">
+          <button id="pushBtn" onclick="reqPush()">PUSH: OFF</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="cap">KEY_CYCLE</span>
+        <div class="sw">
+          <button data-m="hourly" onclick="setMode('hourly',1)">HOURLY</button>
+          <button data-m="daily" onclick="setMode('daily',1)">DAILY</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="cap">THEME</span>
+        <div class="sw">
+          <button data-t="dark" onclick="setTheme('dark')">DARK</button>
+          <button data-t="light" onclick="setTheme('light')">LIGHT</button>
+          <button data-t="system" onclick="setTheme('system')">SYSTEM</button>
+        </div>
+      </div>
     </div>
   </div>
-  
-  <div class="room-bar">
-    <span class="room-label">NODE_ID://</span>
-    <input type="text" id="roomId" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="ENTER_ROOM_ID (6-16 DIGITS)" aria-label="Room ID (6 to 16 digits)">
-    <button class="action-btn btn-connect" onclick="connectWS()">LINK</button>
-  </div>
-
-  <div class="terminal-wrapper">
-    <div class="terminal-header">
-      <span>PAYLOAD_BUFFER.BAT</span>
-      <span>UTC_XOR_STREAM</span>
+  <div class="grid">
+    <div class="card">
+      <div class="lbl"><span>CHANNEL_ID (6-16 DIGITS)</span><span id="rmSt">OFFLINE</span></div>
+      <div class="row">
+        <input type="text" id="rmIn" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="ENTER_NODE_ID">
+        <button class="btn b-lk" id="lkBtn" onclick="link()">LINK</button>
+        <button class="btn b-dc" id="dcBtn" onclick="unlink()" disabled>UNLINK</button>
+      </div>
     </div>
-    <textarea id="codeBox" spellcheck="false" placeholder="// PASTE SCRIPT OR PAYLOAD HERE...&#10;"></textarea>
+    <div class="card">
+      <div class="lbl"><span>OPERATOR_CALLSIGN (UNIQUE)</span><span id="alSt">READY</span></div>
+      <div class="row">
+        <input type="text" id="alIn" maxlength="20" autocomplete="off" placeholder="SET_CALLSIGN">
+        <button class="btn b-lk" id="alBtn" onclick="setAlias()">ASSIGN</button>
+      </div>
+    </div>
   </div>
-
-  <div class="actions">
-    <button class="action-btn btn-send" onclick="sendCode()">[ ENCRYPT &amp; TRANSMIT ]</button>
-    <button class="action-btn btn-copy" id="copyBtn" onclick="copyCode()">[ EXTRACT TO CLIPBOARD ]</button>
+  <div class="term">
+    <div class="t-hd">
+      <span id="chInfo">STATUS: OFFLINE // CIPHER: HOURLY</span>
+      <div class="t-act">
+        <button class="m-btn" onclick="copyUri()">[ COPY_URI ]</button>
+        <button class="m-btn" onclick="purge()">[ PURGE ]</button>
+      </div>
+    </div>
+    <div class="log" id="log" role="log" aria-live="polite">
+      <div class="hint" id="hint">
+        <b>// E2EE STREAM PROTOCOL READY</b><br>
+        [1] Set KEY_CYCLE (HOURLY / DAILY) &amp; OPERATOR_CALLSIGN.<br>
+        [2] Enter 6-16 digit CHANNEL_ID and press <b>[LINK]</b> (or <b>[UNLINK]</b> to exit).<br>
+        [3] Click <b>[PUSH]</b> to enable background alerts (content redacted).
+      </div>
+    </div>
   </div>
-
-  <div class="status" id="statusText">SYS_LOG: <span>BOOTING...</span></div>
+  <div class="comp">
+    <textarea id="txIn" spellcheck="false" placeholder="// ENTER PAYLOAD..." disabled></textarea>
+    <button class="btn b-tx" id="txBtn" onclick="tx()" disabled>[ TRANSMIT ]</button>
+  </div>
+  <div class="ft">
+    <div id="stTxt">SYS_LOG: <span>STANDBY</span></div>
+    <div id="prCnt">ACTIVE_NODES: <span>0</span></div>
+  </div>
 </div>
-
-<div class="error-modal" id="errorModal" role="alertdialog" aria-modal="true"
-     aria-labelledby="errorDialogTitle" aria-describedby="errorDialogMessage">
-  <div class="error-dialog">
-    <div class="error-dialog-icon">[ ! ]</div>
-    <div class="error-dialog-title" id="errorDialogTitle">DECRYPTION FAILED</div>
-    <div class="error-dialog-message" id="errorDialogMessage">SIGNATURE_MISMATCH // PAYLOAD_REJECTED</div>
-    <button class="action-btn btn-connect" type="button" onclick="closeErrorModal()">[ DISMISS ]</button>
+<div class="mod" id="mod" role="alertdialog" aria-modal="true">
+  <div class="dlg">
+    <h3 id="modT">SECURITY EXCEPTION</h3>
+    <p id="modM">OPERATION_REJECTED</p>
+    <button class="btn b-lk" onclick="closeMod()">[ ACKNOWLEDGE ]</button>
   </div>
 </div>
-
 <script>
-  let ws;
-  let activeRoomId = null;
-  let isTransitionLocked = false;
-  const VAR_NAME = "☁ code_drop";
-  const USER_NAME = "NODE_" + Math.floor(Math.random() * 10000);
-  const statusEl = document.getElementById("statusText");
-  const codeBox = document.getElementById("codeBox");
-  const keyDisplay = document.getElementById("keyDisplay");
-  const lockOverlay = document.getElementById("lockOverlay");
-  const lockTimer = document.getElementById("lockTimer");
-  const errorModal = document.getElementById("errorModal");
-  const errorDialogMessage = document.getElementById("errorDialogMessage");
-  const SIGNATURE_PREFIX = "TD_SIGNATURE_V1:";
-  const SIGNATURE_NAMESPACE = "TEXT_DROP_PRIVATE_SIGNATURE_V1";
-  const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const $=id=>document.getElementById(id),
+VAR="☁ code_drop",
+SID="S_"+Math.random().toString(36).slice(2,10).toUpperCase(),
+WSU="N_"+Math.floor(Math.random()*1e5),
+PFX="TD_CHAT_V2:",
+NS="TEXT_CHAT",
+BASE_TITLE="TEXT_CHAT",
+sysDark=matchMedia("(prefers-color-scheme:dark)"),
+peers=new Map(),
+seen=new Set(),
+bc="BroadcastChannel"in window?new BroadcastChannel("td_tabs"):null,
+tabAliases=new Map();
 
-  function showErrorModal(message) {
-    errorDialogMessage.textContent = message;
-    errorModal.classList.add("active");
+let ws=null,room=null,locked=false,unread=0,actx=null,hb=null,reconn=null,
+pushOn="Notification"in window&&Notification.permission==="granted";
+
+function setCk(k,v){
+  document.cookie=`${k}=${encodeURIComponent(v)};path=/;max-age=31536000;SameSite=Lax`;
+}
+function getCk(k){
+  const m=document.cookie.match(new RegExp("(?:^|; )"+k.replace(/([.$?*|{}()[\]\/+^])/g,"\$1")+"=([^;]*)"));
+  return m?decodeURIComponent(m[1]):"";
+}
+
+let theme=getCk("td_theme")||"system",
+mode=getCk("td_mode")||"hourly",
+alias=sessionStorage.getItem("td_tab_alias")||getCk("td_alias")||("NODE_"+Math.floor(1000+Math.random()*9000));
+
+function initTabAlias(){
+  if(!sessionStorage.getItem("td_tab_alias")&&bc){
+    bc.postMessage({t:"who",sid:SID});
+    setTimeout(()=>{
+      const taken=new Set([...tabAliases.values()].map(x=>x.toLowerCase()));
+      if(taken.has(alias.toLowerCase())){
+        let n=2,b=alias.slice(0,16);
+        while(taken.has(`${b}_${n}`.toLowerCase()))n++;
+        alias=`${b}_${n}`;
+      }
+      sessionStorage.setItem("td_tab_alias",alias);
+      $("alIn").value=alias;
+      updHdr();
+      bc.postMessage({t:"iam",sid:SID,alias});
+    },120);
+  }else{
+    sessionStorage.setItem("td_tab_alias",alias);
+    if(bc)bc.postMessage({t:"iam",sid:SID,alias});
   }
+}
 
-  function closeErrorModal() {
-    errorModal.classList.remove("active");
-  }
-
-  errorModal.addEventListener("click", (event) => {
-    if (event.target === errorModal) closeErrorModal();
+if(bc){
+  bc.onmessage=e=>{
+    const d=e.data;
+    if(!d||d.sid===SID)return;
+    if(d.t==="who")bc.postMessage({t:"iam",sid:SID,alias});
+    else if(d.t==="iam")tabAliases.set(d.sid,d.alias);
+    else if(d.t==="bye")tabAliases.delete(d.sid);
+  };
+  addEventListener("beforeunload",()=>{
+    bc.postMessage({t:"bye",sid:SID});
+    if(ws&&ws.readyState===1&&room)sendPkt({type:"leave"});
   });
+}
 
-  async function createPayloadSignature(payload, projectId) {
-    if (!window.crypto || !window.crypto.subtle) throw new Error("SECURE_CRYPTO_UNAVAILABLE");
-    const material = `${SIGNATURE_NAMESPACE}|${projectId}|${getTimeSeed()}`;
-    const rawKey = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
-    const hmacKey = await crypto.subtle.importKey(
-      "raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-    );
-    const bytes = await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(payload));
-    return Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  async function verifyAndExtractPayload(decryptedText, projectId) {
-    if (!decryptedText.startsWith(SIGNATURE_PREFIX)) throw new Error("SIGNATURE_MISSING");
-    const separator = decryptedText.indexOf("\n");
-    if (separator < 0) throw new Error("SIGNATURE_FORMAT_INVALID");
-    const supplied = decryptedText.slice(SIGNATURE_PREFIX.length, separator);
-    const payload = decryptedText.slice(separator + 1);
-    if (!/^[0-9a-f]{64}$/i.test(supplied)) throw new Error("SIGNATURE_FORMAT_INVALID");
-    const expected = await createPayloadSignature(payload, projectId);
-    if (supplied.toLowerCase() !== expected) throw new Error("SIGNATURE_MISMATCH");
-    return payload;
-  }
-
-  function applyTheme(mode) {
-    if (mode === "system") {
-      document.documentElement.setAttribute("data-theme", systemDarkQuery.matches ? "dark" : "light");
-    } else {
-      document.documentElement.setAttribute("data-theme", mode);
+function beep(tp="msg"){
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended")actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.connect(g);g.connect(actx.destination);
+    if(tp==="msg"){
+      o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1180,t+.06);
+      g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+      o.start(t);o.stop(t+.17);
+    }else if(tp==="sys"){
+      o.type="triangle";o.frequency.setValueAtTime(620,t);
+      g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);
+      o.start(t);o.stop(t+.1);
+    }else{
+      o.type="sawtooth";o.frequency.setValueAtTime(240,t);
+      g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);
+      o.start(t);o.stop(t+.25);
     }
+  }catch(_){}
+}
+
+function updPushBtn(){
+  const b=$("pushBtn");
+  if(!("Notification"in window)){b.textContent="PUSH: N/A";b.disabled=true;return}
+  pushOn=Notification.permission==="granted";
+  b.textContent=pushOn?"PUSH: ARMED":Notification.permission==="denied"?"PUSH: BLOCKED":"PUSH: OFF";
+  b.className=pushOn?"act-p":"";
+}
+
+async function reqPush(){
+  beep("sys");
+  if(!("Notification"in window))return;
+  if(Notification.permission==="default"){
+    await Notification.requestPermission();
+  }else if(Notification.permission==="denied"){
+    showMod("PERMISSION BLOCKED","ENABLE NOTIFICATIONS IN BROWSER SITE SETTINGS.");
   }
+  updPushBtn();
+}
 
-  function setTheme(mode) {
-    localStorage.setItem("icd_theme", mode);
-    document.querySelectorAll(".theme-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-set-theme") === mode);
-    });
-    applyTheme(mode);
-  }
-
-  systemDarkQuery.addEventListener("change", () => {
-    if ((localStorage.getItem("icd_theme") || "dark") === "system") {
-      applyTheme("system");
-    }
-  });
-
-  setTheme(localStorage.getItem("icd_theme") || "dark");
-
-  function checkTransitionLock() {
-    const now = new Date();
-    const min = now.getMinutes();
-    const sec = now.getSeconds();
-    const locked = (min === 59 && sec >= 30) || (min === 0 && sec <= 10);
-
-    if (locked !== isTransitionLocked) {
-      isTransitionLocked = locked;
-      lockOverlay.classList.toggle("active", locked);
-      document.querySelectorAll("input, textarea, button").forEach(el => {
-        if (!el.classList.contains("theme-btn")) {
-          el.disabled = locked;
-        }
+function notifyBg(){
+  if(!document.hidden)return;
+  unread++;
+  document.title=`(${unread}) NEW_PAYLOAD // ${BASE_TITLE}`;
+  if(pushOn&&Notification.permission==="granted"){
+    try{
+      const n=new Notification("TEXT_CHAT // ENCRYPTED PAYLOAD",{
+        body:`CHANNEL #${room} // CONTENT REDACTED`,
+        tag:"td_"+room,
+        renotify:true
       });
-    }
-
-    if (locked) {
-      const remaining = min === 59 ? (60 - sec) + 11 : (11 - sec);
-      lockTimer.innerText = `UNLOCK_IN: ${remaining}s`;
-    }
+      n.onclick=()=>{window.focus();n.close()};
+    }catch(_){}
   }
+}
 
-  function getTimeSeed() {
-    const now = new Date();
-    const year = now.getUTCFullYear();
-    const decade = Math.floor(year / 10);
-    const month = now.getUTCMonth() + 1;
-    const day = now.getUTCDate();
-    const hour = now.getUTCHours();
-
-    let mix = (decade * 999983) ^ (year * 104729);
-    mix = ((mix << 5) - mix) + (month * 7919);
-    mix = ((mix << 7) ^ mix) + (day * 6151);
-    mix = ((mix << 11) - mix) ^ (hour * 3571);
-
-    return Math.abs(mix >>> 0);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&unread>0){
+    unread=0;
+    document.title=BASE_TITLE;
   }
+});
 
-  function updateSystemState() {
-    checkTransitionLock();
-    const seed = getTimeSeed();
-    keyDisplay.innerText = `CIPHER_KEY: 0x${seed.toString(16).toUpperCase()}`;
+function showMod(t,m){$("modT").textContent=t;$("modM").textContent=m;$("mod").classList.add("on")}
+function closeMod(){$("mod").classList.remove("on")}
+$("mod").onclick=e=>{if(e.target===$("mod"))closeMod()};
+function st(m,c="var(--mut)"){$("stTxt").innerHTML=`SYS_LOG: <span style="color:${c}">${m}</span>`}
+
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme",t==="system"?(sysDark.matches?"dark":"light"):t);
+}
+function setTheme(t){
+  theme=t;setCk("td_theme",t);
+  document.querySelectorAll("[data-t]").forEach(b=>b.className=b.dataset.t===t?"act-p":"");
+  applyTheme(t);
+}
+sysDark.addEventListener("change",()=>{if(theme==="system")applyTheme("system")});
+
+function seed(m=mode){
+  const d=new Date(),y=d.getUTCFullYear(),dc=Math.floor(y/10),mo=d.getUTCMonth()+1,dy=d.getUTCDate(),hr=d.getUTCHours();
+  let x=(dc*999983)^(y*104729);
+  x=((x<<5)-x)+(mo*7919);
+  x=((x<<7)^x)+(dy*6151);
+  x=m==="hourly"?((x<<11)-x)^(hr*3571):((x<<11)-x)^0x4441494C;
+  return Math.abs(x>>>0);
+}
+
+function syncConnBtns(){
+  const online=!!(ws&&ws.readyState===1&&room);
+  $("txIn").disabled=!online||locked;
+  $("txBtn").disabled=!online||locked;
+  $("dcBtn").disabled=!room||locked;
+  $("lkBtn").disabled=locked;
+  $("rmIn").disabled=locked;
+  $("alIn").disabled=locked;
+  $("alBtn").disabled=locked;
+  document.querySelectorAll("[data-m]").forEach(b=>b.disabled=locked);
+}
+
+function checkLock(){
+  const d=new Date(),h=d.getUTCHours(),m=d.getUTCMinutes(),s=d.getUTCSeconds();
+  const lk=mode==="hourly"?((m===59&&s>=30)||(m===0&&s<=10)):((h===23&&m===59&&s>=30)||(h===0&&m===0&&s<=10));
+  $("lockT").textContent=mode==="hourly"?"ROTATING HOURLY SECURITY KEYS":"ROTATING DAILY UTC SECURITY KEYS";
+  if(lk!==locked){
+    locked=lk;
+    $("lockOv").classList.toggle("on",lk);
+    syncConnBtns();
   }
+  if(lk)$("lockS").textContent=`UNLOCK_IN: ${m===59?(60-s)+11:(11-s)}s`;
+}
 
-  setInterval(updateSystemState, 500);
-  updateSystemState();
+function updPeers(){
+  const now=Date.now();
+  for(const[k,v]of peers)if(now-v.ts>22000)peers.delete(k);
+  $("prCnt").innerHTML=`ACTIVE_NODES: <span style="color:var(--acc)">${room?peers.size+1:0}</span>`;
+}
 
-  function encryptAndEncode(str) {
-    if (!str) return "0";
-    let seed = getTimeSeed();
-    let encoded = "";
+function updHdr(){
+  $("chInfo").textContent=`CHANNEL: ${room?"#"+room:"OFFLINE"} // KEY: ${mode.toUpperCase()} // CALLSIGN: ${alias}`;
+  $("rmSt").textContent=room?"LINKED":"OFFLINE";
+  $("rmSt").style.color=room?"var(--pri)":"var(--mut)";
+}
 
-    for (let i = 0; i < str.length; i++) {
-      seed = (seed * 1664525 + 1013904223) % 4294967296;
-      const keyStream = seed & 0xFFFF;
-      const charCode = str.charCodeAt(i);
-      const encryptedChar = charCode ^ keyStream;
-      encoded += encryptedChar.toString().padStart(5, '0');
-    }
-    return encoded;
+function tick(){
+  checkLock();
+  $("keyBadge").textContent=`CIPHER_KEY [${mode.toUpperCase()}]: 0x${seed().toString(16).toUpperCase()}`;
+  updPeers();
+}
+setInterval(tick,500);
+
+function syncModeUI(){
+  document.querySelectorAll("[data-m]").forEach(b=>b.className=b.dataset.m===mode?"act-a":"");
+  updHdr();tick();
+}
+
+async function setMode(m,bcast=0){
+  if((m!=="hourly"&&m!=="daily")||m===mode)return;
+  const prev=mode;mode=m;setCk("td_mode",m);syncModeUI();
+  sysMsg(`KEY_CYCLE SET TO [${m.toUpperCase()}]`,"w");beep("sys");
+  if(bcast&&ws&&ws.readyState===1&&room&&!locked){
+    await sendPkt({type:"mode",newMode:m},prev);
+    await sendPkt({type:"ping"},m);
   }
+}
 
-  function decodeAndDecrypt(numStr) {
-    if (!numStr || numStr === "0") return "";
-    let seed = getTimeSeed();
-    let decoded = "";
+async function sign(p,pid,m=mode){
+  if(!crypto?.subtle)throw new Error("NO_CRYPTO");
+  const rk=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${NS}|${pid}|${m}|${seed(m)}`));
+  const hk=await crypto.subtle.importKey("raw",rk,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const sg=await crypto.subtle.sign("HMAC",hk,new TextEncoder().encode(p));
+  return[...new Uint8Array(sg)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
 
-    for (let i = 0; i < numStr.length; i += 5) {
-      const chunk = numStr.substr(i, 5);
-      if (chunk.length === 5) {
-        seed = (seed * 1664525 + 1013904223) % 4294967296;
-        const keyStream = seed & 0xFFFF;
-        const encryptedChar = parseInt(chunk, 10);
-        const originalChar = encryptedChar ^ keyStream;
-        decoded += String.fromCharCode(originalChar);
-      }
-    }
-    return decoded;
+async function verify(txt,pid,m=mode){
+  if(!txt.startsWith(PFX))throw new Error("NO_SIG");
+  const i=txt.indexOf("\n");if(i<0)throw new Error("BAD_FMT");
+  const sup=txt.slice(PFX.length,i),pay=txt.slice(i+1);
+  if(!/^[0-9a-f]{64}$/i.test(sup))throw new Error("BAD_HEX");
+  if(sup.toLowerCase()!==await sign(pay,pid,m))throw new Error("MISMATCH");
+  return pay;
+}
+
+function enc(s,m=mode){
+  if(!s)return"0";let sd=seed(m),o="";
+  for(let i=0;i<s.length;i++){sd=(sd*1664525+1013904223)%4294967296;o+=(s.charCodeAt(i)^(sd&0xFFFF)).toString(10).padStart(5,"0")}
+  return o;
+}
+
+function dec(n,m=mode){
+  if(!n||n==="0")return"";let sd=seed(m),o="";
+  for(let i=0;i<n.length;i+=5){
+    const c=n.substr(i,5);
+    if(c.length===5){sd=(sd*1664525+1013904223)%4294967296;o+=String.fromCharCode(parseInt(c,10)^(sd&0xFFFF))}
   }
+  return o;
+}
 
-  function updateStatus(msg, color = "var(--text-muted)") {
-    statusEl.innerHTML = `SYS_LOG: <span style="color:${color}">${msg}</span>`;
+const cleanAl=r=>r.trim().replace(/[^a-zA-Z0-9ก-๙_\-\.]/g,"").slice(0,20);
+function isTaken(cand){
+  const lc=cand.toLowerCase(),now=Date.now();
+  for(const[k,v]of peers)if(k!==SID&&now-v.ts<=22000&&v.alias.toLowerCase()===lc)return true;
+  for(const[k,v]of tabAliases)if(k!==SID&&v.toLowerCase()===lc)return true;
+  return false;
+}
+function uniqAl(base){
+  let n=2,b=base.slice(0,16),c=`${b}_${n}`;
+  while(isTaken(c)){n++;c=`${b}_${n}`}
+  return c;
+}
+
+async function setAlias(){
+  const c=cleanAl($("alIn").value);
+  if(c.length<2){st("ERR // CALLSIGN_2_TO_20_CHARS","var(--err)");return}
+  if(c===alias){$("alIn").value=alias;return}
+  if(isTaken(c)){
+    st(`ERR // CALLSIGN "${c}" OCCUPIED`,"var(--err)");
+    showMod("CALLSIGN COLLISION",`"${c}" IS ALREADY ACTIVE IN THIS SESSION OR CHANNEL.`);
+    $("alIn").value=alias;return;
   }
+  const old=alias;alias=c;$("alIn").value=alias;
+  setCk("td_alias",alias);sessionStorage.setItem("td_tab_alias",alias);
+  if(bc)bc.postMessage({t:"iam",sid:SID,alias});
+  $("alSt").textContent="VERIFIED";$("alSt").style.color="var(--pri)";
+  updHdr();
+  if(ws&&ws.readyState===1&&room){
+    sysMsg(`CALLSIGN UPDATED TO [${alias}]`);
+    await sendPkt({type:"ren",old,alias});
+  }else st(`CALLSIGN_ASSIGNED: ${alias}`,"var(--pri)");
+}
+$("alIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();setAlias()}};
 
-  const roomIdInput = document.getElementById("roomId");
+const fmt=t=>new Date(t||Date.now()).toLocaleTimeString("en-US",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function rmHint(){const h=$("hint");if(h)h.remove()}
 
-  function getValidRoomId() {
-    const projectId = roomIdInput.value.trim();
-    if (!/^\d{6,16}$/.test(projectId)) {
-      updateStatus("ERR // ROOM_ID_MUST_BE_6_TO_16_DIGITS", "var(--danger)");
-      roomIdInput.focus();
-      return null;
-    }
-    return projectId;
+function sysMsg(t,lv=""){
+  rmHint();
+  const d=document.createElement("div");
+  d.className="sys"+(lv?" "+lv:"");
+  d.textContent=`[${fmt()}] // ${t}`;
+  $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
+}
+
+function addMsg(s,t,ts,self){
+  rmHint();
+  const it=document.createElement("div");
+  it.className="msg "+(self?"s":"p");
+  const mt=document.createElement("div");mt.className="meta";
+  const sn=document.createElement("span");sn.className="snd";sn.textContent=self?`${s} [LOCAL]`:s;
+  const rt=document.createElement("div");rt.style.cssText="display:flex;align-items:center;gap:8px";
+  const tm=document.createElement("span");tm.className="tm";tm.textContent=fmt(ts);
+  const cp=document.createElement("button");cp.className="cp";cp.textContent="[CPY]";
+  cp.onclick=()=>navigator.clipboard.writeText(t).then(()=>{cp.textContent="[OK]";setTimeout(()=>cp.textContent="[CPY]",1100)});
+  rt.append(tm,cp);mt.append(sn,rt);
+  const bd=document.createElement("div");bd.className="bd";bd.textContent=t;
+  it.append(mt,bd);$("log").appendChild(it);$("log").scrollTop=$("log").scrollHeight;
+}
+
+function purge(){$("log").innerHTML="";sysMsg("BUFFER_PURGED")}
+function copyUri(){
+  const r=$("rmIn").value.trim(),u=new URL(location.href);
+  if(/^\d{6,16}$/.test(r)){u.searchParams.set("room",r);u.searchParams.set("mode",mode)}
+  navigator.clipboard.writeText(u.toString()).then(()=>st("INVITE_URI_COPIED","var(--acc)"));
+}
+
+$("rmIn").oninput=()=>$("rmIn").value=$("rmIn").value.replace(/\D/g,"").slice(0,16);
+$("rmIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();link()}};
+
+async function sendPkt(obj,mOv=null){
+  if(locked||!ws||ws.readyState!==1||!room)return false;
+  const um=mOv||mode,id=SID+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);
+  seen.add(id);if(seen.size>300)seen.delete(seen.values().next().value);
+  const raw=JSON.stringify({...obj,id,sid:SID,alias,mode:um,ts:Date.now()});
+  try{
+    const sg=await sign(raw,room,um);
+    ws.send(JSON.stringify({method:"set",user:WSU,project_id:room,name:VAR,value:enc(`${PFX}${sg}\n${raw}`,um)}));
+    return true;
+  }catch(_){
+    st("ERR // CRYPTO_FAILURE","var(--err)");
+    showMod("CRYPTO ENGINE ERROR","HTTPS OR WEB CRYPTO API REQUIRED.");
+    return false;
   }
+}
 
-  function initializeRoomFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    if (!params.has("room")) return;
+function startHB(){
+  clearInterval(hb);
+  hb=setInterval(()=>{
+    if(ws&&ws.readyState===1&&room&&!locked)sendPkt({type:"ping"});
+  },15000);
+}
 
-    const roomFromUrl = params.get("room") || "";
-    if (!/^\d{6,16}$/.test(roomFromUrl)) {
-      updateStatus("ERR // URL_ROOM_MUST_BE_6_TO_16_DIGITS", "var(--danger)");
-      return;
-    }
-
-    roomIdInput.value = roomFromUrl;
-    connectWS();
+async function unlink(){
+  if(!room&&!ws)return;
+  const prevRoom=room;
+  clearTimeout(reconn);clearInterval(hb);
+  if(ws&&ws.readyState===1&&room){
+    await sendPkt({type:"leave"});
   }
+  room=null;
+  if(ws){ws.onclose=null;ws.close();ws=null}
+  peers.clear();updPeers();updHdr();syncConnBtns();
+  st(`UNLINKED [NODE:${prevRoom||"NONE"}]`,"var(--wrn)");
+  sysMsg(`DISCONNECTED FROM #${prevRoom}`,"w");
+  beep("sys");
+}
 
-  roomIdInput.addEventListener("input", () => {
-    roomIdInput.value = roomIdInput.value.replace(/\D/g, "").slice(0, 16);
-  });
+function link(auto=false){
+  if(locked)return;
+  const pid=$("rmIn").value.trim();
+  if(!/^\d{6,16}$/.test(pid)){st("ERR // CHANNEL_ID_6_TO_16_DIGITS","var(--err)");$("rmIn").focus();return}
+  const c=cleanAl($("alIn").value);
+  if(c.length>=2){alias=c;$("alIn").value=alias;setCk("td_alias",alias);sessionStorage.setItem("td_tab_alias",alias)}
+  room=pid;setCk("td_room",pid);peers.clear();updPeers();updHdr();syncConnBtns();
+  clearTimeout(reconn);clearInterval(hb);
+  if(ws){ws.onclose=null;ws.close()}
+  st(auto?"RECONNECTING...":"HANDSHAKE_INIT...","var(--wrn)");
+  ws=new WebSocket("wss://clouddata.turbowarp.org");
 
-  function connectWS() {
-    if (isTransitionLocked) return;
+  ws.onopen=async()=>{
+    ws.send(JSON.stringify({method:"handshake",user:WSU,project_id:pid}));
+    syncConnBtns();
+    st(`LINKED [NODE:${pid}]`,"var(--pri)");
+    if(!auto)sysMsg(`CONNECTED TO #${pid} AS [${alias}] (${mode.toUpperCase()})`);
+    await sendPkt({type:"join"});
+    startHB();
+    if(!auto)$("txIn").focus();
+  };
 
-    const projectId = getValidRoomId();
-    if (!projectId) return;
-
-    activeRoomId = projectId;
-    if (ws) {
-      ws.onclose = null;
-      ws.close();
-    }
-
-    updateStatus("HANDSHAKE_INIT...", "#ffca28");
-    ws = new WebSocket("wss://clouddata.turbowarp.org");
-
-    ws.onopen = () => {
-      ws.send(JSON.stringify({
-        method: "handshake",
-        user: USER_NAME,
-        project_id: projectId
-      }));
-      updateStatus(`LINK_ACTIVE [NODE:${projectId}]`, "var(--primary)");
-    };
-
-    ws.onmessage = async (event) => {
-      if (isTransitionLocked) return;
-      const lines = event.data.split('\\n');
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        try {
-          const data = JSON.parse(line);
-          if (data.method === "set" && data.name === VAR_NAME) {
-            if (!activeRoomId || (data.project_id != null && String(data.project_id) !== activeRoomId)) {
-              codeBox.value = "";
-              updateStatus("ERR // PROJECT_SIGNATURE_REJECTED", "var(--danger)");
-              showErrorModal("ACCESS DENIED // PROJECT IDENTITY MISMATCH");
-              continue;
-            }
-            const decryptedText = decodeAndDecrypt(data.value);
-            const verifiedPayload = await verifyAndExtractPayload(decryptedText, activeRoomId);
-            codeBox.value = verifiedPayload;
-            updateStatus("PAYLOAD_VERIFIED & DECRYPTED [" + new Date().toLocaleTimeString('en-US', {hour12: false}) + "]", "var(--accent)");
-          }
-        } catch (e) {
-          codeBox.value = "";
-          updateStatus("ERR // DECRYPTION_OR_SIGNATURE_FAILURE", "var(--danger)");
-          const reason = e && e.message === "SECURE_CRYPTO_UNAVAILABLE"
-            ? "CRYPTOGRAPHIC ENGINE UNAVAILABLE // SECURE CONTEXT REQUIRED"
-            : "SIGNATURE INVALID // PAYLOAD EXPIRED";
-          showErrorModal(reason);
+  ws.onmessage=async ev=>{
+    if(locked||!room)return;
+    for(const ln of ev.data.split("\n")){
+      if(!ln.trim())continue;
+      try{
+        const d=JSON.parse(ln);
+        if(d.method!=="set"||d.name!==VAR)continue;
+        if(!room||(d.project_id!=null&&String(d.project_id)!==room))continue;
+        let raw=null,mm=mode;
+        try{raw=await verify(dec(d.value,mode),room,mode)}
+        catch(_){
+          const alt=mode==="hourly"?"daily":"hourly";
+          raw=await verify(dec(d.value,alt),room,alt);mm=alt;
         }
+        const p=JSON.parse(raw);
+        if(p.sid===SID||seen.has(p.id))continue;
+        seen.add(p.id);
+        if(mm!==mode){
+          mode=mm;setCk("td_mode",mode);syncModeUI();
+          sysMsg(`SYNCED KEY_CYCLE TO [${mode.toUpperCase()}]`,"w");
+        }
+        if(p.type==="leave"){
+          if(peers.has(p.sid)){
+            peers.delete(p.sid);updPeers();
+            sysMsg(`NODE [${p.alias}] LEFT CHANNEL`,"w");beep("sys");
+          }
+          continue;
+        }
+        const isNew=!peers.has(p.sid);
+        const dup=p.alias&&p.alias.toLowerCase()===alias.toLowerCase();
+        if(dup){
+          if(p.type==="ack"){
+            const old=alias;peers.set(p.sid,{alias:p.alias,ts:Date.now()});
+            alias=uniqAl(old);$("alIn").value=alias;
+            setCk("td_alias",alias);sessionStorage.setItem("td_tab_alias",alias);
+            if(bc)bc.postMessage({t:"iam",sid:SID,alias});
+            updHdr();
+            sysMsg(`CALLSIGN COLLISION: "${old}" OCCUPIED -> ASSIGNED [${alias}]`,"w");
+            await sendPkt({type:"ren",old,alias});
+          }else if(p.type==="join"||p.type==="ren"){
+            await sendPkt({type:"ack"});continue;
+          }
+        }
+        peers.set(p.sid,{alias:p.alias||"NODE",ts:Date.now()});updPeers();
+        if(p.type==="join"){
+          if(!dup){sysMsg(`NODE [${p.alias}] JOINED`);beep("sys")}
+          await sendPkt({type:"ack"});
+        }else if(p.type==="ack"&&isNew){
+          sysMsg(`PEER_ONLINE: [${p.alias}]`);
+        }else if(p.type==="ren"){
+          sysMsg(`[${p.old}] RENAMED TO [${p.alias}]`);
+        }else if(p.type==="mode"&&p.newMode&&p.newMode!==mode){
+          mode=p.newMode;setCk("td_mode",mode);syncModeUI();
+          sysMsg(`[${p.alias}] SET KEY_CYCLE TO [${mode.toUpperCase()}]`,"w");beep("sys");
+        }else if(p.type==="chat"){
+          addMsg(p.alias,p.text,p.ts,false);
+          st(`VERIFIED FROM [${p.alias}] (${fmt()})`,"var(--acc)");
+          beep("msg");notifyBg();
+        }
+      }catch(_){
+        st("ERR // SIGNATURE_MISMATCH","var(--err)");
+        sysMsg("REJECTED UNVERIFIED PAYLOAD","e");beep("err");
       }
-    };
-
-    ws.onclose = () => updateStatus("LINK_SEVERED", "var(--danger)");
-    ws.onerror = () => updateStatus("ERR // SOCKET_FAILURE", "var(--danger)");
-  }
-
-  async function sendCode() {
-    if (isTransitionLocked) return;
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
-      updateStatus("ERR // NO_ACTIVE_LINK", "var(--danger)");
-      return;
     }
+  };
 
-    const text = codeBox.value;
-    const projectId = getValidRoomId();
-    if (!projectId) return;
-
-    let signedPlaintext;
-    try {
-      const signature = await createPayloadSignature(text, projectId);
-      signedPlaintext = `${SIGNATURE_PREFIX}${signature}\n${text}`;
-    } catch (e) {
-      updateStatus("ERR // SIGNATURE_GENERATION_FAILED", "var(--danger)");
-      showErrorModal("SIGNATURE ENGINE FAILURE // HTTPS OR A CRYPTO-COMPATIBLE BROWSER REQUIRED");
-      return;
+  ws.onclose=()=>{
+    clearInterval(hb);
+    peers.clear();updPeers();updHdr();syncConnBtns();
+    if(room){
+      st("LINK_SEVERED // AUTO_RETRY...","var(--err)");
+      reconn=setTimeout(()=>link(true),3000);
     }
+  };
+  ws.onerror=()=>st("ERR // SOCKET_FAILURE","var(--err)");
+}
 
-    if (isTransitionLocked || !ws || ws.readyState !== WebSocket.OPEN || activeRoomId !== projectId) {
-      updateStatus("ERR // LINK_OR_HOURLY_KEY_CHANGED", "var(--danger)");
-      return;
-    }
-
-    const encryptedPayload = encryptAndEncode(signedPlaintext);
-
-    ws.send(JSON.stringify({
-      method: "set",
-      user: USER_NAME,
-      project_id: projectId,
-      name: VAR_NAME,
-      value: encryptedPayload
-    }));
-
-    updateStatus("TRANSMITTED [" + new Date().toLocaleTimeString('en-US', {hour12: false}) + "]", "var(--primary)");
+async function tx(){
+  if(locked||!ws||ws.readyState!==1||!room)return;
+  const raw=$("txIn").value;if(!raw.trim())return;
+  const txt=raw.replace(/\s+$/,"");
+  $("txIn").value="";$("txIn").style.height="42px";
+  if(await sendPkt({type:"chat",text:txt})){
+    addMsg(alias,txt,Date.now(),true);
+    st(`TRANSMITTED (${fmt()})`,"var(--pri)");
   }
+}
 
-  function copyCode() {
-    if (isTransitionLocked || !codeBox.value) return;
-    const btn = document.getElementById("copyBtn");
-    navigator.clipboard.writeText(codeBox.value).then(() => {
-      btn.innerText = "[ BUFFER EXTRACTED ]";
-      setTimeout(() => btn.innerText = "[ EXTRACT TO CLIPBOARD ]", 1500);
-    }).catch(() => {
-      codeBox.select();
-      document.execCommand("copy");
-      btn.innerText = "[ BUFFER EXTRACTED ]";
-      setTimeout(() => btn.innerText = "[ EXTRACT TO CLIPBOARD ]", 1500);
-    });
-  }
+$("txIn").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();tx()}};
+$("txIn").oninput=()=>{$("txIn").style.height="42px";$("txIn").style.height=Math.min($("txIn").scrollHeight,100)+"px"};
 
-  initializeRoomFromUrl();
+(()=>{
+  setTheme(theme);syncModeUI();updPushBtn();syncConnBtns();
+  $("alIn").value=alias;
+  initTabAlias();
+  const q=new URLSearchParams(location.search),qm=q.get("mode"),qr=q.get("room")||getCk("td_room");
+  if(qm==="hourly"||qm==="daily"){mode=qm;setCk("td_mode",mode);syncModeUI()}
+  if(/^\d{6,16}$/.test(qr)){$("rmIn").value=qr;link()}
+})();
 </script>
-
 </body>
 </html>
