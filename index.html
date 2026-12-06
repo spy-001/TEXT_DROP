@@ -751,6 +751,7 @@
       const lines = event.data.split('\\n');
       for (const line of lines) {
         if (!line.trim()) continue;
+        let decryptedText = "";
         try {
           const data = JSON.parse(line);
           if (data.method === "set" && data.name === VAR_NAME) {
@@ -760,13 +761,15 @@
               showErrorModal("ACCESS DENIED // PROJECT IDENTITY MISMATCH");
               continue;
             }
-            const decryptedText = decodeAndDecrypt(data.value);
+            decryptedText = decodeAndDecrypt(data.value);
             const verifiedPayload = await verifyAndExtractPayload(decryptedText, activeRoomId);
             codeBox.value = verifiedPayload;
             updateStatus("PAYLOAD_VERIFIED & DECRYPTED [" + new Date().toLocaleTimeString('en-US', {hour12: false}) + "]", "var(--accent)");
           }
         } catch (e) {
-          codeBox.value = "";
+          codeBox.value = decryptedText
+            .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, "")
+            .replace(/^TD_SIGNATURE_V1:[^\\n]*\\n?/, "");
           updateStatus("ERR // DECRYPTION_OR_SIGNATURE_FAILURE", "var(--danger)");
           const reason = e && e.message === "SECURE_CRYPTO_UNAVAILABLE"
             ? "CRYPTOGRAPHIC ENGINE UNAVAILABLE // SECURE CONTEXT REQUIRED"
