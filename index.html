@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
+<script>
+  (() => {
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem("icd_theme"); } catch (_) {}
+    const mode = ["dark", "light", "system"].includes(savedTheme) ? savedTheme : "system";
+    const systemIsDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", mode === "system" ? (systemIsDark ? "dark" : "light") : mode);
+  })();
+</script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -493,9 +502,9 @@
     </div>
 
     <div class="theme-switcher">
-      <button class="theme-btn active" data-set-theme="dark" onclick="setTheme('dark')">Dark</button>
+      <button class="theme-btn" data-set-theme="dark" onclick="setTheme('dark')">Dark</button>
       <button class="theme-btn" data-set-theme="light" onclick="setTheme('light')">Light</button>
-      <button class="theme-btn" data-set-theme="system" onclick="setTheme('system')">System</button>
+      <button class="theme-btn active" data-set-theme="system" onclick="setTheme('system')">System</button>
     </div>
   </div>
   
@@ -606,7 +615,7 @@
     }
   });
 
-  setTheme(localStorage.getItem("icd_theme") || "dark");
+  setTheme(localStorage.getItem("icd_theme") || "system");
 
   function checkTransitionLock() {
     const now = new Date();
