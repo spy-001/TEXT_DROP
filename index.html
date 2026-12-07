@@ -697,6 +697,16 @@
     return decoded;
   }
 
+  function formatCorruptedGarbage(rawText) {
+    if (!rawText) return "[EMPTY_OR_NULL_STREAM]";
+    return rawText
+      .replace(/^TD_SIGNATURE_V1:[^\n]*\n?/, "")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, (ch) => {
+        const hex = ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0");
+        return `\\x${hex}`;
+      });
+  }
+
   function updateStatus(msg, color = "var(--text-muted)") {
     statusEl.innerHTML = `SYS_LOG: <span style="color:${color}">${msg}</span>`;
   }
@@ -757,7 +767,7 @@
 
     ws.onmessage = async (event) => {
       if (isTransitionLocked) return;
-      const lines = event.data.split('\\n');
+      const lines = event.data.split('\n');
       for (const line of lines) {
         if (!line.trim()) continue;
         let decryptedText = "";
@@ -776,9 +786,7 @@
             updateStatus("PAYLOAD_VERIFIED & DECRYPTED [" + new Date().toLocaleTimeString('en-US', {hour12: false}) + "]", "var(--accent)");
           }
         } catch (e) {
-          codeBox.value = decryptedText
-            .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, "")
-            .replace(/^TD_SIGNATURE_V1:[^\\n]*\\n?/, "");
+          codeBox.value = formatCorruptedGarbage(decryptedText);
           updateStatus("ERR // DECRYPTION_OR_SIGNATURE_FAILURE", "var(--danger)");
           const reason = e && e.message === "SECURE_CRYPTO_UNAVAILABLE"
             ? "CRYPTOGRAPHIC ENGINE UNAVAILABLE // SECURE CONTEXT REQUIRED"
